@@ -593,6 +593,15 @@ def load_rules():
         pass
 
 
+def get_mode():
+    """single or team - the lobby needs to know what the host picked."""
+    return mode
+
+
+def get_rule_mode():
+    return rule_mode
+
+
 def set_rule_mode(m):
     global rule_mode
     if m in MODES:
