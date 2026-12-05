@@ -725,6 +725,10 @@ def apply_net(js):
     if d.get("design"):
         design = d["design"]
 
+    # the host's board is the truth, so drop anything still moving here
+    anims[:] = []
+    globals()["auto_move_t"] = -1.0
+
     # rebuild the tokens where the host says they are
     want = d.get("tokens") or []
     have = {(t["c"], t["i"]): t for t in tokens}
@@ -1234,8 +1238,13 @@ def tap(x, y):
         # a guest does not run the game: it asks the host, every time.
         # the host is the one that knows whose turn it really is.
         if _in(ROLL_RECT, x, y) or _in(DIE_RECT, x, y):
-            _sound("click")
-            js.netAction(json.dumps({"a": "roll", "from": _net_id()}))
+            if can_roll and rolling <= 0:
+                # spin it now: the answer comes back from the host in a moment
+                globals()["rolling"] = ROLL_DUR
+                globals()["roll_t"] = 0.0
+                globals()["can_roll"] = False
+                _sound("dice")
+                js.netAction(json.dumps({"a": "roll", "from": _net_id()}))
             return
         if anims or not moves:
             return
@@ -1352,7 +1361,8 @@ def update(dt):
             rolling = 0.0
             roll_t = 1.0
             dice_show = dice
-            _after_roll()
+            if not net_on or net_host:
+                _after_roll()       # a guest waits for the host's board
 
     for t in tokens:
         gl = t.get("glide")
