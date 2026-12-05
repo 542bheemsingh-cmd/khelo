@@ -1234,6 +1234,41 @@ game._bump_stats(False)
 check("a loss breaks the streak", game.STATS["streak"] == 0)
 check("but the best streak is kept", game.STATS["best"] == 4)
 
+# --- the resting die must stay on screen -------------------------------
+print()
+print("--- the die after it settles ---")
+game.apply_mode("classic")
+game.start_game("single", 2)
+game.rolling = 0.0
+game.roll_t = 1.0
+game.dice = 4
+game._die_copy = None
+game._die_copy_key = None
+_Die.calls = 0
+
+CALLS.clear(); game._draw_hud()
+first = _Die.calls
+check("the resting face is painted once", first == 1)
+check("and copied to a plain canvas", game._die_copy is not None)
+
+CALLS.clear(); game._draw_hud(); game._draw_hud(); game._draw_hud()
+check("later frames reuse the copy", _Die.calls == first)
+check("so the die is still drawn every frame",
+      sum(1 for c in CALLS if c[0] == "drawImage") >= 3)
+
+# a different face needs a fresh copy
+game.dice = 5
+game._draw_hud()
+check("a new face makes a new copy", _Die.calls == first + 1)
+
+# while it is rolling it is drawn live, every frame
+game.rolling = 1.0
+game.roll_t = 0.3
+_Die.calls = 0
+for _ in range(5):
+    game._draw_hud()
+check("a rolling die is drawn live every frame", _Die.calls == 5)
+
 # --- screen-adaptive UI -----------------------------------------------------
 print()
 print("--- screen-adaptive UI ---")
