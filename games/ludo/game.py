@@ -2033,22 +2033,51 @@ def _die_face(cx, cy, s, n):
 
 
 _die_painted = None       # which face is already sitting in the 3d canvas
+_die_copy = None          # a plain 2d copy of the settled face
+_die_copy_key = None
 
 
 def _blit_dice3d(x, y, w, h):
     """Draw the three.js die onto the board. False if it is not available.
 
-    Rendering the 3D die is the single most expensive thing in a frame, and a
-    die that has come to rest looks the same every time - so only ask three.js
-    for a new picture while it is actually moving.
+    Rendering the 3D die is the most expensive thing in a frame, so it is only
+    asked for a new picture while it is actually moving.
+
+    A resting face is copied once into an ordinary 2d canvas and blitted from
+    there. The WebGL buffer is cleared after every composite (the renderer is
+    not created with preserveDrawingBuffer), so reading the 3d canvas on a
+    later frame gives a blank image - which is what made the die vanish once
+    the roll had settled.
     """
-    global _die_painted
+    global _die_painted, _die_copy, _die_copy_key
     try:
-        moving = rolling > 0
-        if moving or _die_painted != dice:
+        if rolling > 0:
             js.dice3d.frame(float(roll_t), int(dice))
-            _die_painted = None if moving else dice
-        ctx.drawImage(js.dice3d.canvas, x, y, w, h)
+            _die_painted = None
+            ctx.drawImage(js.dice3d.canvas, x, y, w, h)
+            return True
+
+        key = (int(dice), int(round(w)), int(round(h)))
+        if _die_copy is None or _die_copy_key != key:
+            js.dice3d.frame(1.0, int(dice))          # paint the resting face
+            _die_painted = dice
+            off = None
+            try:
+                off = js.newCanvas(int(round(w * DPR)), int(round(h * DPR)))
+            except Exception:
+                off = None
+            if off is not None:
+                oc = off.getContext("2d")
+                oc.drawImage(js.dice3d.canvas, 0, 0,
+                             int(round(w * DPR)), int(round(h * DPR)))
+                _die_copy = off
+                _die_copy_key = key
+            else:
+                # no offscreen canvas: fall back to drawing it live
+                ctx.drawImage(js.dice3d.canvas, x, y, w, h)
+                return True
+
+        ctx.drawImage(_die_copy, x, y, w, h)
         return True
     except Exception:
         return False
