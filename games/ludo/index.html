@@ -349,6 +349,7 @@
     // the board again
     var lastPush = 0, lastSnap = "", roundStarted = false;
     var snapshotFn = null, applyNetFn = null, netActionFn = null;
+    var modeFn = null, ruleModeFn = null;
     var setSeatsFn = null, setNetFn = null, startGameFn = null;
 
     async function mpLoad() {
@@ -411,6 +412,8 @@
           mpHost = M.hosting();
 
           M.watchPlayers(function (list) {
+            // whatever the database hands over, "the others" means the others
+            list = (list || []).filter(function (p) { return p && p.id !== M.me(); });
             mpNames = {};
             list.forEach(function (p) { mpNames[p.id] = p.name; });
 
@@ -453,8 +456,12 @@
             }
 
             const n = list.length + 1;
+            var rm = (ruleModeFn && ruleModeFn()) || "classic";
+            var md = (modeFn && modeFn()) || "single";
+            var label = rm.charAt(0).toUpperCase() + rm.slice(1);
+            if (md === "team" && n === 4) label += " teams";
             infoEl.textContent = n + " in the room" +
-              (n < 2 ? " - waiting for friends…" : " - " + n + " player game");
+              (n < 2 ? " - waiting for friends…" : " - " + n + " players, " + label);
             if (mpHost && !seatsLocked) {
               // the host seats everyone in the order they arrived, once.
               // re-seating mid-game would shuffle whose turn it is.
@@ -531,7 +538,9 @@
         panel.classList.add("is-hidden");
         const seats = Math.max(2, Math.min(4, Object.keys(mpSeats).length));
         seatsLocked = true;                 // colours are fixed from here on
-        startGameFn("single", seats);
+        // teams need exactly four; anything else plays for themselves
+        var chosen = (modeFn && modeFn()) || "single";
+        startGameFn(seats === 4 ? chosen : "single", seats);
         var M = await mpLoad();
         roundStarted = true;
         lastSnap = snapshotFn();
@@ -570,6 +579,8 @@
       var update = pyodide.globals.get("update");
       var draw = pyodide.globals.get("draw");
       snapshotFn = pyodide.globals.get("snapshot");
+      modeFn = pyodide.globals.get("get_mode");
+      ruleModeFn = pyodide.globals.get("get_rule_mode");
       applyNetFn = pyodide.globals.get("apply_net");
       netActionFn = pyodide.globals.get("net_apply_action");
       setSeatsFn = pyodide.globals.get("set_seats");
@@ -591,6 +602,9 @@
       function frame(now) {
         var dt = (now - last) / 1000;
         last = now;
+        // a stalled tab or a heavy frame must not skip half an animation
+        if (!(dt > 0)) dt = 0;
+        if (dt > 0.05) dt = 0.05;
         try {
           update(dt);
           draw();
