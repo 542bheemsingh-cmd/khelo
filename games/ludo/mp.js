@@ -178,6 +178,8 @@ export function watchPlayers(cb) {
   unsubPlayers = api.onValue(playersRef, (snap) => {
     const out = [];
     snap.forEach((child) => {
+      // the room holds everyone, including us - callers want the others
+      if (child.key === uid) return;
       const v = child.val() || {};
       out.push({
         id: child.key,
