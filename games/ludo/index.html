@@ -344,6 +344,10 @@
       rows.forEach(function (r) { el.appendChild(r); });
     }
     var setSizeFn = null;
+    // shared by the lobby and the frame loop - if these live inside boot(),
+    // the Start button sets a different variable and the host never shares
+    // the board again
+    var lastPush = 0, lastSnap = "", roundStarted = false;
     var snapshotFn = null, applyNetFn = null, netActionFn = null;
     var setSeatsFn = null, setNetFn = null, startGameFn = null;
 
@@ -583,7 +587,6 @@
       multiplayer();
 
       var last = performance.now();
-      var lastPush = 0, lastSnap = "", roundStarted = false;
       var frameWarned = false;
       function frame(now) {
         var dt = (now - last) / 1000;
