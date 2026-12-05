@@ -226,7 +226,7 @@
     var tapFn = null, setNameFn = null, ready = false;
     var canvas = document.getElementById("game");
     var screenBox = document.querySelector(".screen");
-    var setUiFn = null, setPresentFn = null;
+    var setUiFn = null, setPresentFn = null, setDprFn = null;
     var namebox = document.getElementById("namebox");
 
     /* the canvas borrows this field so a player can type their name */
@@ -263,10 +263,15 @@
                  Math.min(Math.round(560 * boxAspect), 560 + 360)));
         GH = 560;
       }
-      if (canvas.width !== GW || canvas.height !== GH) {
-        canvas.width = GW;
-        canvas.height = GH;
+      // one canvas pixel per device pixel, or the phone upscales a 1x
+      // drawing and the whole board comes out soft
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var wantW = Math.round(GW * dpr), wantH = Math.round(GH * dpr);
+      if (canvas.width !== wantW || canvas.height !== wantH) {
+        canvas.width = wantW;
+        canvas.height = wantH;
         if (setSizeFn) setSizeFn(GW, GH);
+        if (setDprFn) setDprFn(dpr);      // setting width resets the transform
       }
       var s = Math.min(aw / GW, ah / GH);
       canvas.style.width = Math.floor(GW * s) + "px";
@@ -557,6 +562,7 @@
 
       setSizeFn = pyodide.globals.get("set_size");
       setPresentFn = pyodide.globals.get("set_present");
+      setDprFn = pyodide.globals.get("set_dpr");
       var update = pyodide.globals.get("update");
       var draw = pyodide.globals.get("draw");
       snapshotFn = pyodide.globals.get("snapshot");
