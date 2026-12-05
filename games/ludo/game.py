@@ -54,6 +54,25 @@ UI = 1.0          # type scale, 1.0 on a big screen and larger on a phone
 MIN_TOUCH = 0.0   # logical pixels that land on 48 CSS pixels
 
 
+def set_dpr(d):
+    """The page resized the canvas, so re-apply the pixel-ratio transform.
+
+    Setting canvas.width resets the whole 2d context, including its scale. If
+    that is not put back, everything is drawn at 1x and the phone upscales it -
+    which is what made the board look soft.
+    """
+    global DPR
+    try:
+        n = float(d)
+    except Exception:
+        n = 1.0
+    DPR = min(max(n, 1.0), 2.0)
+    try:
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
+    except Exception:
+        pass
+
+
 def set_size(w, h):
     """Lay the board out for the screen we actually have.
 
@@ -2309,26 +2328,33 @@ def _draw_mode():
     _menu_hit = []
     _bg()
     pad = 14.0
-    narrow = W < 520
+    narrow = W < 620
 
     _button(pad, pad, 96, 36, "\u2190 Games", size=13)
     _menu_hit.append(("games", (pad, pad, 96, 36)))
     _button(W - pad - 76, pad, 76, 36, "Stats", size=12)
     _menu_hit.append(("stats", (W - pad - 76, pad, 76, 36)))
 
-    _title("KHELO LUDO", 78 if narrow else 74, 28 if narrow else 40)
-    _wrap("Pick a way to play - every card is a different rule set.",
-          W / 2, (100 if narrow else 100), min(640, W - 30), 13)
-
-    # the six rule presets, laid out as a grid
     names_ = ["classic", "quick", "master", "onekill", "plain", "wild"]
     tint = {"classic": "#4aa8ff", "quick": "#22c55e", "master": "#fbbf24",
             "onekill": "#ff3b5c", "plain": "#9fb3d9", "wild": "#a855f7"}
     gap = max(10.0, W * 0.022)
     cols = 2 if narrow else 3
     cw = (W - 2 * pad - (cols - 1) * gap) / cols
-    ch = min(96.0, cw * 0.52)
-    oy = 126.0
+    ch = min(132.0, cw * 0.55)
+    rows = int(math.ceil(len(names_) / float(cols)))
+
+    head = 118.0                       # title and the line under it
+    cards_h = rows * (ch + gap)
+    tail = 6 + 72 + 58 + 40            # players, play, the two buttons
+    block = head + cards_h + tail
+    top = max(20.0, (H - block) / 2.0)
+
+    _title("KHELO LUDO", top + 40, 30 if narrow else 38)
+    _wrap("Pick a way to play - every card is a different rule set.",
+          W / 2, top + 68, min(640, W - 30), 13)
+
+    oy = top + head
     k = min(1.0, cw / 250.0)
     for i, m in enumerate(names_):
         x = pad + (i % cols) * (cw + gap)
@@ -2339,25 +2365,21 @@ def _draw_mode():
         ctx.textAlign = "left"
         ctx.fillStyle = tint[m]
         ctx.font = "800 %dpx %s" % (max(13, int(17 * k)), FONT)
-        ctx.fillText(MODE_LABEL[m], x + 13, y + ch * 0.38)
-        ctx.fillStyle = "#93a4c8"
-        ctx.font = "600 %dpx %s" % (max(9, int(11 * k)), FONT)
-        _wrap(MODE_NOTE[m], x + 13, y + ch * 0.58, cw - 26,
+        ctx.fillText(MODE_LABEL[m], x + 13, y + ch * 0.32)
+        _wrap(MODE_NOTE[m], x + 13, y + ch * 0.52, cw - 26,
               max(9, int(11 * k)), "#93a4c8", center=False)
         if sel:
             ctx.textAlign = "right"
             ctx.fillStyle = tint[m]
             ctx.font = "800 %dpx %s" % (max(9, int(11 * k)), FONT)
-            ctx.fillText("CHOSEN", x + cw - 12, y + ch * 0.38)
+            ctx.fillText("CHOSEN", x + cw - 12, y + ch * 0.32)
         _menu_hit.append(("m:" + m, (x, y, cw, ch)))
 
-    rows = 3 if narrow else 2
-    by = oy + rows * (ch + gap) + 6
+    by = oy + cards_h + 6
 
-    # how many are playing, and are they in teams
     _wrap("Players", W / 2, by + 12, 200, 12, "#8fa3c9")
-    cwid = min(84.0, (W - 2 * pad - 2 * gap) / 4)
-    total = 3 * cwid + 2 * gap
+    cwid = min(84.0, (W - 2 * pad - 3 * gap) / 4.0)
+    total = 3 * cwid + 3 * gap
     ox = (W - total) / 2.0
     for i, n in enumerate((2, 3, 4)):
         x = ox + i * (cwid + gap)
@@ -2371,23 +2393,22 @@ def _draw_mode():
         ctx.fillText(str(n), x + cwid / 2, by + 45)
         _menu_hit.append(("n:%d" % n, (x, by + 20, cwid, 38)))
 
-    tw = cwid + 26
-    tx = ox + total + gap
+    tx = ox + 3 * (cwid + gap)
     sel_t = (mode == "team")
-    _panel(tx, by + 20, tw, 38, "rgba(20, 30, 56, 0.94)" if not sel_t else
+    _panel(tx, by + 20, cwid, 38, "rgba(20, 30, 56, 0.94)" if not sel_t else
            "rgba(251, 191, 36, 0.22)", "#fbbf24" if sel_t else
            "rgba(150,180,240,0.18)", 11)
     ctx.textAlign = "center"
     ctx.fillStyle = "#eaf2ff" if sel_t else "#9fb3d9"
     ctx.font = "800 13px %s" % FONT
-    ctx.fillText("Team", tx + tw / 2, by + 45)
-    _menu_hit.append(("team", (tx, by + 20, tw, 38)))
+    ctx.fillText("Team", tx + cwid / 2, by + 45)
+    _menu_hit.append(("team", (tx, by + 20, cwid, 38)))
 
     py = by + 72
-    _button(W / 2 - min(120.0, W * 0.32), py, min(240.0, W * 0.64), 50,
-            "Play", True, tint[rule_mode], size=18)
-    _menu_hit.append(("play", (W / 2 - min(120.0, W * 0.32), py,
-                               min(240.0, W * 0.64), 50)))
+    pw = min(260.0, W * 0.66)
+    _button(W / 2 - pw / 2, py, pw, 50, "Play", True, tint[rule_mode], size=18)
+    _menu_hit.append(("play", (W / 2 - pw / 2, py, pw, 50)))
+
     dw = min(170.0, (W - 3 * pad) / 2.0)
     _button(W / 2 - dw - 5, py + 58, dw, 40, "Custom rules", False, size=13)
     _menu_hit.append(("custom", (W / 2 - dw - 5, py + 58, dw, 40)))
@@ -2395,8 +2416,7 @@ def _draw_mode():
     _menu_hit.append(("help", (W / 2 + 5, py + 58, dw, 40)))
 
     if STATS["games"]:
-        won = STATS["wins"]
-        _wrap("%d games played \u00b7 %d won" % (STATS["games"], won),
+        _wrap("%d games played \u00b7 %d won" % (STATS["games"], STATS["wins"]),
               W / 2, py + 116, min(400, W - 30), 11, "#6f82a8")
 
 
