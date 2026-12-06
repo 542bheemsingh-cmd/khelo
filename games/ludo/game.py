@@ -2299,18 +2299,13 @@ def _draw_hud():
 
     # first time through: point at the one thing to do
     if state == "play" and can_roll and rolling <= 0 and not seen_roll and mine:
+        # just a line of text - a ring round the button came out huge, because
+        # the button is nearly as wide as the panel
         gl = 0.5 + 0.5 * math.sin(_t * 3.4)
         ctx.textAlign = "center"
         ctx.fillStyle = "rgba(255, 210, 63, %.2f)" % (0.65 + gl * 0.35)
         ctx.font = "800 %dpx %s" % (max(10, int(12 * k)), FONT)
         ctx.fillText("tap to roll \u2193", mid, ROLL_RECT[1] - 10 * k)
-        ctx.beginPath()
-        ctx.arc(ROLL_RECT[0] + ROLL_RECT[2] / 2,
-                ROLL_RECT[1] + ROLL_RECT[3] / 2,
-                ROLL_RECT[2] * (0.54 + gl * 0.03), 0, 6.2832)
-        ctx.lineWidth = max(2.0, 3.0 * k)
-        ctx.strokeStyle = "rgba(255, 210, 63, %.2f)" % (0.30 + gl * 0.30)
-        ctx.stroke()
 
     # a way out of a round, drawn where it cannot cover the board
     bx, by_, bw_, bh_ = BACK_RECT
