@@ -37,6 +37,25 @@ This gives every player a stable id. Without it the game still works, but it
 falls back to a random id that changes on every reload, so a player who
 refreshes cannot get their old seat back.
 
+## 4. Allow the site's address
+
+**Build -> Authentication -> Settings -> Authorized domains -> Add domain**
+
+Add the address the game is served from, without `https://` and without a
+trailing slash:
+
+```
+bajrangteam.github.io
+```
+
+Firebase only lets the listed addresses sign in. If this is missing, anonymous
+sign-in fails silently and - because the rules above require a signed-in
+client - **every read and write is refused**, which looks like "the room will
+not open" or "nobody can join".
+
+If the site moves to a new address (a renamed GitHub account, a custom domain),
+come back here and add the new one. The old entry can stay; it does no harm.
+
 ## What is still open
 
 These rules cannot stop a determined player from writing a false board to a
