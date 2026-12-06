@@ -5,7 +5,7 @@ Each game is plain Python running client-side through
 [Pyodide](https://pyodide.org) (Python compiled to WebAssembly), served as
 static files, so the whole thing hosts on GitHub Pages.
 
-**▶ Play: <https://542bheemsingh-cmd.github.io/khelo/>**
+**▶ Play: <https://bajrangteam.github.io/khelo/>**
 
 ---
 
@@ -14,11 +14,11 @@ static files, so the whole thing hosts on GitHub Pages.
 | Game | What it is | Controls |
 |---|---|---|
 | 🐦 **[Khelo Fly](https://bajrangteam.github.io/khelo/games/fly/)** | Flappy-Bird-style flyer — tap to flap, dodge the pipes, best score saved | `Space` / `↑` / `W` / tap / click |
-| 🚙 **[Khelo Climb](https://542bheemsingh-cmd.github.io/khelo/games/hillclimb/)** | Hill-climb driving — 5 locations, 4 vehicles, coins, fuel and obstacles | `→` / `D` = gas, `←` / `A` = brake, or on-screen pedals |
-| 🧩 **[Khelo Puzzles](https://542bheemsingh-cmd.github.io/khelo/games/puzzle/)** | 10 logic puzzles of increasing difficulty, one new kind per level, each with a hint | click / tap, type for the word puzzles |
-| 🎲 **[Khelo Ludo](https://542bheemsingh-cmd.github.io/khelo/games/ludo/)** | The classic board game — 2, 3 or 4 players, or 2 against 2 | tap the dice, then tap a token |
-| 🔤 **[Khelo Word](https://542bheemsingh-cmd.github.io/khelo/games/word/)** | The five letter word game — a daily word for everyone, plus unlimited practice, streaks and a shareable result | type, or tap the on-screen keyboard |
-| 🎯 **[Khelo Battleground](https://542bheemsingh-cmd.github.io/khelo/games/battle/)** | A 3D third-person battle royale on a map shaped like India — nine bots, a closing blue zone, last one standing | `WASD` + drag to look + click, or a stick and a FIRE button |
+| 🚙 **[Khelo Climb](https://bajrangteam.github.io/khelo/games/hillclimb/)** | Hill-climb driving — 5 locations, 4 vehicles, coins, fuel and obstacles | `→` / `D` = gas, `←` / `A` = brake, or on-screen pedals |
+| 🧩 **[Khelo Puzzles](https://bajrangteam.github.io/khelo/games/puzzle/)** | 10 logic puzzles of increasing difficulty, one new kind per level, each with a hint | click / tap, type for the word puzzles |
+| 🎲 **[Khelo Ludo](https://bajrangteam.github.io/khelo/games/ludo/)** | The classic board game — 2, 3 or 4 players, or 2 against 2 | tap the dice, then tap a token |
+| 🔤 **[Khelo Word](https://bajrangteam.github.io/khelo/games/word/)** | The five letter word game — a daily word for everyone, plus unlimited practice, streaks and a shareable result | type, or tap the on-screen keyboard |
+| 🎯 **[Khelo Battleground](https://bajrangteam.github.io/khelo/games/battle/)** | A 3D third-person battle royale on a map shaped like India — nine bots, a closing blue zone, last one standing | `WASD` + drag to look + click, or a stick and a FIRE button |
 
 The dashboard at the root lists them all and links into each game.
 
