@@ -441,7 +441,9 @@
                   // is still here - otherwise the dice lands on a ghost
                   if (setPresentFn) {
                     var here2 = [];
-                    if (mySeat >= 0) here2.push(mySeat);
+                    var mine2 = mpSeats[M.me()];
+                    if (mine2 === undefined) mine2 = mySeat;
+                    if (mine2 !== undefined && mine2 >= 0) here2.push(mine2);
                     list.forEach(function (p) {
                       if (mpSeats[p.id] !== undefined) here2.push(mpSeats[p.id]);
                     });
@@ -473,10 +475,15 @@
             }
             renderList(list);
 
-            // tell the game which colours still have somebody behind them
+            // tell the game which colours still have somebody behind them.
+            // read our own seat from mpSeats - mySeat only arrives with the
+            // room metadata, and leaving ourselves out here means the dice
+            // never comes back to the host
             if (setPresentFn && mpHost) {
               var here = [];
-              if (mySeat >= 0) here.push(mySeat);
+              var mine = mpSeats[M.me()];
+              if (mine === undefined) mine = mySeat;
+              if (mine !== undefined && mine >= 0) here.push(mine);
               list.forEach(function (p) {
                 if (mpSeats[p.id] !== undefined) here.push(mpSeats[p.id]);
               });
@@ -602,9 +609,10 @@
       function frame(now) {
         var dt = (now - last) / 1000;
         last = now;
-        // a stalled tab or a heavy frame must not skip half an animation
+        // a stalled tab must not skip half an animation, but a merely slow
+        // device must not be put into slow motion either
         if (!(dt > 0)) dt = 0;
-        if (dt > 0.05) dt = 0.05;
+        if (dt > 0.25) dt = 0.25;
         try {
           update(dt);
           draw();
